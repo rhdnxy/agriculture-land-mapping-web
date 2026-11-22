@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>agriculture-land-mapping-tool</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@500;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <header class="mobile-header">
+      <div class="brand-text">
+        <h1 class="brand-title">
+          <span class="title-main">ALMA</span>
+          <span class="title-accent">TOOL</span>
+        </h1>
+        <p class="brand-subtitle">Agriculture Land Mapping</p>
+      </div>
+      <span class="version-pill">GIS Web</span>
+    </header>
+
+    <!-- Sidebar Kontrol -->
+    <aside class="sidebar">
+      <header class="sidebar-header">
+        <div class="brand">
+          <div class="brand-text">
+            <h1 class="brand-title">
+              <span class="title-main">ALMA</span>
+              <span class="title-accent">TOOL</span>
+            </h1>
+            <p class="brand-subtitle">Agriculture Land Mapping</p>
+          </div>
+        </div>
+        <span class="version-pill">GIS Web</span>
+      </header>
+
+      <div id="notification" class="notification hidden" role="alert"></div>
+
+      <div class="sidebar-body">
+        <section class="card">
+          <div class="card-header">
+            <h2>
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              Input Koordinat
+            </h2>
+            <button type="button" id="btn-sample" class="btn-ghost-link">Muat Contoh</button>
+          </div>
+
+          <div class="input-grid">
+            <div class="field">
+              <label for="lat-input">Latitude</label>
+              <input type="number" id="lat-input" step="any" inputmode="decimal" placeholder="-7.7568" />
+            </div>
+            <div class="field">
+              <label for="lon-input">Longitude</label>
+              <input type="number" id="lon-input" step="any" inputmode="decimal" placeholder="110.3912" />
+            </div>
+          </div>
+
+          <button type="button" id="btn-add" class="btn btn-emerald btn-block">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            Tambah Titik Koordinat
+          </button>
+          <p class="helper-note">Buka tab Peta dan ketuk lokasi untuk menambah titik.</p>
+        </section>
+
+        <!-- Kartu Import CSV -->
+        <section class="card">
+          <div class="card-header">
+            <h2>
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+                <polyline points="14 2 14 8 20 8" />
+              </svg>
+              Import File
+            </h2>
+            <button type="button" id="btn-download-csv" class="btn-ghost-link">Contoh CSV</button>
+          </div>
+
+          <div class="segmented-control">
+            <label class="segment-option">
+              <input type="radio" name="csvMode" value="replace" checked />
+              <span>Timpa Data</span>
+            </label>
+            <label class="segment-option">
+              <input type="radio" name="csvMode" value="append" />
+              <span>Tambah Data</span>
+            </label>
+          </div>
+
+          <!-- Area Drag & Drop -->
+          <div id="drop-zone" class="drop-zone" tabindex="0">
+            <input type="file" id="csv-file-input" accept=".csv,.txt" hidden />
+            <div class="drop-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            </div>
+            <p class="drop-title">Tarik &amp; lepas file CSV di sini</p>
+            <p class="drop-sub">atau <span>pilih dari perangkat</span> (.csv, .txt)</p>
+            <p class="drop-hint">Kolom: <code>latitude,longitude</code></p>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2>
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="8" y1="6" x2="21" y2="6" />
+                <line x1="8" y1="12" x2="21" y2="12" />
+                <line x1="8" y1="18" x2="21" y2="18" />
+                <line x1="3" y1="6" x2="3.01" y2="6" />
+                <line x1="3" y1="12" x2="3.01" y2="12" />
+                <line x1="3" y1="18" x2="3.01" y2="18" />
+              </svg>
+              Daftar Titik (<span id="point-count">0</span>)
+            </h2>
+            <span class="pill-badge">Min. 3 titik</span>
+          </div>
+
+          <ul id="coord-list" class="coord-list">
+            <li class="empty-state">Belum ada titik koordinat.</li>
+          </ul>
+        </section>
+
+        <!-- Kartu Hasil Analisis -->
+        <section id="result-card" class="card result-card hidden">
+          <div class="card-header">
+            <h2>
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 3v18h18" />
+                <path d="m19 9-5 5-4-4-3 3" />
+              </svg>
+              Hasil Analisis Lahan
+            </h2>
+            <span id="result-time" class="time-chip"></span>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box metric-wide">
+              <span class="metric-label">Luas Lahan</span>
+              <strong id="res-area" class="metric-value highlight">-</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Suhu Udara</span>
+              <strong id="res-temp" class="metric-value">-</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Kelembaban</span>
+              <strong id="res-humidity" class="metric-value">-</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Struktur Tanah</span>
+              <strong id="res-soil" class="metric-value">-</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Intensitas Cahaya</span>
+              <strong id="res-light" class="metric-value">-</strong>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="sidebar-footer">
+        <button type="button" id="btn-generate" class="btn btn-primary">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="5 3 19 12 5 21 5 3" />
+          </svg>
+          Generate
+        </button>
+        <button type="button" id="btn-reset" class="btn btn-danger-outline" title="Reset semua titik">
+          Reset
+        </button>
+      </footer>
+
+      <div class="sidebar-credit">build by rhdnxy2026</div>
+    </aside>
+
+    <!-- Area Peta -->
+    <main class="map-stage">
+      <div id="map"></div>
+      <div class="map-floating-bar">
+        <span class="status-dot"></span>
+        <span class="hint-label">Ketuk peta untuk tambah titik</span>
+        <span class="divider">|</span>
+        <span id="cursor-coords" class="mono-text">-7.756800, 110.391200</span>
+      </div>
+    </main>
+
+    <!-- Khusus Mobile -->
+    <nav class="mobile-tabs" aria-label="Navigasi tampilan mobile">
+      <button type="button" id="tab-controls" class="mobile-tab-btn active" data-view="controls">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="4" y1="21" x2="4" y2="14" />
+          <line x1="4" y1="10" x2="4" y2="3" />
+          <line x1="12" y1="21" x2="12" y2="12" />
+          <line x1="12" y1="8" x2="12" y2="3" />
+          <line x1="20" y1="21" x2="20" y2="16" />
+          <line x1="20" y1="12" x2="20" y2="3" />
+          <line x1="1" y1="14" x2="7" y2="14" />
+          <line x1="9" y1="8" x2="15" y2="8" />
+          <line x1="17" y1="16" x2="23" y2="16" />
+        </svg>
+        <span>Kontrol</span>
+        <span id="mobile-point-badge" class="tab-badge">0</span>
+      </button>
+
+      <button type="button" id="tab-map" class="mobile-tab-btn" data-view="map">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
+          <line x1="8" y1="2" x2="8" y2="18" />
+          <line x1="16" y1="6" x2="16" y2="22" />
+        </svg>
+        <span>Peta</span>
+      </button>
+    </nav>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+
+  <!-- Custom JS -->
+  <script src="script.js"></script>
+</body>
+</html>
