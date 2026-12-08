@@ -24,7 +24,7 @@
   - Import massal melalui file `.csv` atau `.txt` (*drag & drop* atau pilih file) dengan mode **Timpa Data** atau **Tambah Data**.
 - **Analisis Lahan Otomatis**:
   - Perhitungan luas poligon lahan dalam satuan meter persegi ($\text{m}^2$) dan titik pusat (*centroid*).
-  - Estimasi parameter lingkungan: Suhu Udara ($^\circ\text{C}$), Kelembaban ($\%$), Struktur Tanah, dan Intensitas Cahaya ($\text{Lux}$).
+  - Estimasi parameter lingkungan: Suhu Udara ($^\circ\text{C}$), Kelembaban (%), Struktur Tanah, dan Intensitas Cahaya ($\text{Lux}$).
 - **Desain Responsif (Desktop & Mobile)**: Dilengkapi navigasi tab khusus layar mobile untuk berpindah antara panel kontrol dan tampilan peta secara mulus.
 - **Template Data Bawaan**: Tersedia fitur *Muat Contoh* instan dan unduh file contoh CSV (`contoh_koordinat_lahan.csv`).
 
